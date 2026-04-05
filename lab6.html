@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Lab 6 - Isabella Carrero-Baptista</title>
+
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin=""/>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+    crossorigin=""></script>
+
+    <style>
+        #map {
+            height: 500px;
+            width: 100%;
+        }
+        .markers {
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<h1>Map of US</h1>
+
+<div id="map"></div>
+
+<div class="markers">
+    <h3 id="marker1">Marker 1:</h3>
+    <h3 id="marker2">Marker 2:</h3>
+    <h3 id="marker3">Marker 3:</h3>
+</div>
+
+
+
+
+
+<script>
+
+function getRandomInRange(from, to, fixed) {
+    return (Math.random() * (to - from) + from).toFixed(fixed) * 1;
+}
+
+function generateCoordinates() {
+    return {
+        lat: getRandomInRange(30, 35, 3),
+        lng: getRandomInRange(-100, -90, 3)
+    };
+}
+
+async function getLocation(lat, lng) {
+    const url = `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lng}&localityLanguage=en`;
+    const response = await fetch(url);
+    const data = await response.json();
+    return data.city || data.locality;
+}
+
+async function loadMap() {
+    var map = L.map('map').setView([39.5, -98.35], 4);
+
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+    }).addTo(map);
+
+    const coords = [
+        generateCoordinates(),
+        generateCoordinates(),
+        generateCoordinates()
+    ];
+
+    for (let i = 0; i < coords.length; i++) {
+        const { lat, lng } = coords[i];
+
+        L.marker([lat, lng]).addTo(map)
+            .bindPopup(`Marker ${i+1}<br>Lat: ${lat}, Lng: ${lng}`);
+
+        const location = await getLocation(lat, lng);
+
+        document.getElementById(`marker${i+1}`).innerText =
+            `Marker ${i+1}: Latitude: ${lat}, Longitude: ${lng}: Locality: ${location}`;
+    }
+}
+
+window.onload = loadMap;
+</script>
+
+</body>
+</html>
